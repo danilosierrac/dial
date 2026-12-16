@@ -1,0 +1,19 @@
+# Build output
+Dial.app/
+
+# Generated icons (rebuilt by build.sh)
+Icon/Dial.iconset/
+Icon/Dial.icns
+Icon/Dial-1024.png
+
+# Your local NTS logo: used by your own builds, never published
+Icon/nts-logo.svg
+
+# Screenshots (contain NTS show artwork)
+*.png
+
+# macOS
+.DS_Store
+
+# ...except the README screenshot
+!docs/screenshot.png
