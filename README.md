@@ -22,7 +22,7 @@ cd dial
 open Dial.app
 ```
 
-Drag `Dial.app` into Applications to keep it. *Open at Login* is in the `⋯` menu.
+Drag `Dial.app` into Applications to keep it. Right-click anywhere on the panel for *Open at Login*, *Refresh* and *Quit*; ⌘R and ⌘Q work too.
 
 ## Icon
 

@@ -367,10 +367,6 @@ struct Panel: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Row(title: "Dial", subtitle: "NTS Radio, live and infinite") { menu }
-
-            Spacer().frame(height: 22)
-
             ForEach([1, 2], id: \.self) { n in liveRow(n) }
 
             Spacer().frame(height: 10)
@@ -404,6 +400,9 @@ struct Panel: View {
         .padding(10)
         .frame(width: 300)
         .background(p.bg)
+        .contentShape(Rectangle())
+        .contextMenu { menuItems }          // right-click anywhere on the panel
+        .background { shortcuts }           // ⌘R refresh, ⌘Q quit
         .environment(\.palette, p)
         .task { await radio.refreshLive() }
     }
@@ -445,31 +444,31 @@ struct Panel: View {
         return min(max(now.timeIntervalSince(s) / e.timeIntervalSince(s), 0), 1)
     }
 
-    private var menu: some View {
-        Menu {
-            Button("Open nts.live") { NSWorkspace.shared.open(URL(string: "https://www.nts.live")!) }
-            Button("Refresh") { Task { await radio.refreshAll() } }
-            Divider()
-            Toggle("Open at Login", isOn: Binding(
-                get: { openAtLogin },
-                set: { on in
-                    do {
-                        if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-                    } catch {}
-                    openAtLogin = SMAppService.mainApp.status == .enabled
-                }))
-            Divider()
-            Button("Quit Dial") { NSApp.terminate(nil) }
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.system(size: 11, weight: .regular))
-                .foregroundStyle(p.dim)
-                .frame(width: 18, height: 14)
-                .contentShape(Rectangle())
+    /// What used to live behind the header's "⋯" button.
+    @ViewBuilder private var menuItems: some View {
+        Button("Open nts.live") { NSWorkspace.shared.open(URL(string: "https://www.nts.live")!) }
+        Button("Refresh") { Task { await radio.refreshAll() } }
+        Divider()
+        Toggle("Open at Login", isOn: Binding(
+            get: { openAtLogin },
+            set: { on in
+                do {
+                    if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+                } catch {}
+                openAtLogin = SMAppService.mainApp.status == .enabled
+            }))
+        Divider()
+        Button("Quit Dial") { NSApp.terminate(nil) }
+    }
+
+    /// Invisible buttons that carry keyboard shortcuts while the panel is open.
+    private var shortcuts: some View {
+        ZStack {
+            Button("") { Task { await radio.refreshAll() } }.keyboardShortcut("r")
+            Button("") { NSApp.terminate(nil) }.keyboardShortcut("q")
         }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
+        .opacity(0)
+        .accessibilityHidden(true)
     }
 }
 
